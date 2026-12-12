@@ -1,25 +1,31 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import {useState} from 'react';
+import {useNavigate} from 'react-router-dom';
+import {useAuth} from '../context/AuthContext';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const {login} = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ username: "", password: "" });
+  const [form, setForm] = useState({username: '', password: ''});
   const [errors, setErrors] = useState({});
-  const [serverError, setServerError] = useState("");
+  const [serverError, setServerError] = useState('');
 
   async function submit(event) {
     event.preventDefault();
     const nextErrors = {};
-    if (!form.username.trim()) nextErrors.username = "Заполните обязательное поле";
-    if (!form.password) nextErrors.password = "Заполните обязательное поле";
+    if (!form.username.trim()) {
+      nextErrors.username = 'Заполните обязательное поле';
+    }
+    if (!form.password) {
+      nextErrors.password = 'Заполните обязательное поле';
+    }
     setErrors(nextErrors);
-    setServerError("");
-    if (Object.keys(nextErrors).length) return;
+    setServerError('');
+    if (Object.keys(nextErrors).length) {
+      return;
+    }
     try {
       await login(form.username.trim(), form.password);
-      navigate("/");
+      navigate('/');
     } catch (error) {
       setServerError(error.message);
     }
@@ -27,37 +33,48 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="login-art" aria-hidden="true">
-        <img src="/assets/goods/image_6.png" alt="" />
-      </div>
+      <h1>Добро пожаловать!</h1>
       <section className="login-panel">
-        <p className="eyebrow">Личный кабинет</p>
-        <h1>Вход</h1>
         <form onSubmit={submit} noValidate>
-          <label>
-            Имя пользователя
+          <label className="login-label">
+            Логин
             <input
               value={form.username}
-              onChange={(event) => setForm({ ...form, username: event.target.value })}
-              className={errors.username ? "invalid" : ""}
-              placeholder="admin"
+              onChange={(event) =>
+                setForm({...form, username: event.target.value})
+              }
+              className={`form-control${errors.username ? ' invalid' : ''}`}
+              required
+              autoComplete="username"
             />
-            {errors.username && <span className="field-error">{errors.username}</span>}
+            {errors.username && (
+              <span className="field-error">{errors.username}</span>
+            )}
           </label>
-          <label>
+          <label className="login-label">
             Пароль
             <input
               type="password"
               value={form.password}
-              onChange={(event) => setForm({ ...form, password: event.target.value })}
-              className={errors.password ? "invalid" : ""}
-              placeholder="password"
+              onChange={(event) =>
+                setForm({...form, password: event.target.value})
+              }
+              className={`form-control${errors.password ? ' invalid' : ''}`}
+              required
+              autoComplete="current-password"
             />
-            {errors.password && <span className="field-error">{errors.password}</span>}
+            {errors.password && (
+              <span className="field-error">{errors.password}</span>
+            )}
           </label>
-          {serverError && <div className="server-error" role="alert">{serverError}</div>}
-          <button className="primary-button login-button" type="submit">Войти</button>
-          <p className="demo-hint">Для входа: <b>admin</b> / <b>password</b></p>
+          {serverError && (
+            <div className="server-error" role="alert">
+              {serverError}
+            </div>
+          )}
+          <button className="primary-button login-button" type="submit">
+            Войти
+          </button>
         </form>
       </section>
     </div>
