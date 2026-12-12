@@ -97,16 +97,25 @@ function renderCar(car) {
   heading.className = 'car-heading';
   const name = document.createElement('h3');
   name.textContent = `${car.make} ${car.model}`;
+  let deletionScheduled = false;
   heading.append(
     name,
     makeButton(
       'Удалить автомобиль',
       'text-button delete-button',
-      () => {
-        scheduleChange(
-          () => cars.splice(cars.indexOf(car), 1),
-          'Автомобиль удален.',
-        );
+      (event) => {
+        if (deletionScheduled) {
+          return;
+        }
+
+        deletionScheduled = true;
+        event.currentTarget.disabled = true;
+        scheduleChange(() => {
+          const carIndex = cars.indexOf(car);
+          if (carIndex !== -1) {
+            cars.splice(carIndex, 1);
+          }
+        }, 'Автомобиль удален.');
       },
       'delete-entity',
     ),
